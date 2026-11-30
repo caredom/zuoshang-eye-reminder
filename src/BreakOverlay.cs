@@ -117,7 +117,7 @@ namespace EyePet
             Image art = new Image
             {
                 Source = BackgroundArt,
-                Stretch = Stretch.Fill,
+                Stretch = Stretch.UniformToFill,
                 HorizontalAlignment = HorizontalAlignment.Center,
                 VerticalAlignment = VerticalAlignment.Center,
                 IsHitTestVisible = false
@@ -132,9 +132,9 @@ namespace EyePet
             {
                 double width = root.ActualWidth;
                 double height = root.ActualHeight;
-                // Fill common widescreen displays while limiting distortion on extreme ratios.
+                // Keep the artwork viewport at 16:9 and crop the 16:10 source without stretching it.
                 art.Width = Math.Min(width, height * 16 / 9);
-                art.Height = Math.Min(height, width * 10 / 16);
+                art.Height = art.Width * 9 / 16;
                 controls.Width = new GridLength(width / Math.Max(1, height) < 1.2 ? 1 : 0.44, GridUnitType.Star);
                 root.ColumnDefinitions[1].Width = new GridLength(1 - controls.Width.Value, GridUnitType.Star);
             };
