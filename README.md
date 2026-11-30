@@ -2,6 +2,14 @@
 
 Windows 桌宠：每工作 20 分钟提醒休息 20 秒。
 
+## 预览
+
+| 距离下次休息 | 双击桌宠对话 |
+| :---: | :---: |
+| <img src="render/pet-countdown.png" height="300" alt="桌宠显示距离下次休息的时间"> | <img src="render/pet-dialogue.png" height="300" alt="双击桌宠后显示对话气泡"> |
+
+### 休息屏保
+
 ![休息屏保预览](render/overlay.png)
 
 ## 使用
@@ -26,5 +34,5 @@ Windows 桌宠：每工作 20 分钟提醒休息 20 秒。
 
 - `src/`：程序源码
 - `assets/`：内置桌宠图片
-- `render/overlay.png`：休息屏保预览图
+- `render/`：桌宠与休息屏保预览图
 - `build.cmd`：一键编译
