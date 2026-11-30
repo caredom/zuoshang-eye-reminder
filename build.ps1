@@ -33,6 +33,7 @@ $cscArgs = @(
     ("/win32manifest:" + (Join-Path $root "app.manifest")),
     ("/resource:" + (Join-Path $root "assets\zuoshang-idle-v2.png") + ",EyePet.Zuoshang.png"),
     ("/resource:" + (Join-Path $root "assets\zuoshang-rest.jpg") + ",EyePet.Rest.jpg"),
+    ("/resource:" + (Join-Path $root "左大人护眼提醒.ico") + ",EyePet.Tray.ico"),
     ("/out:" + $out)
 )
 foreach ($r in $refs) { $cscArgs += ("/r:" + $r) }

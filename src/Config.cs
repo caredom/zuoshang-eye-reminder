@@ -14,7 +14,9 @@ namespace EyePet
         public bool Sound = true;
         public bool AllowSkip = true;
         public bool Strict = true;
-        public bool AutoStart = false;
+        public const bool DefaultAutoStart = true;
+        public bool AutoStart = DefaultAutoStart;
+        internal bool NeedsAutoStartMigration { get; private set; }
         public double PetScale = 1.0;
         public bool HasPos = false;
         public double PosX = 0;
@@ -57,6 +59,7 @@ namespace EyePet
             {
                 if (!File.Exists(FilePath)) return c;
                 string text = File.ReadAllText(FilePath, Encoding.UTF8);
+                bool autoStartDefaultApplied = false;
                 Regex rx = new Regex("\"(?<k>[A-Za-z]+)\"\\s*:\\s*(?:\"(?<s>[^\"]*)\"|(?<b>true|false)|(?<n>-?[0-9]+(?:\\.[0-9]+)?))");
                 foreach (Match m in rx.Matches(text))
                 {
@@ -75,12 +78,18 @@ namespace EyePet
                         case "allowSkip": c.AllowSkip = bv; break;
                         case "strict": c.Strict = bv; break;
                         case "autoStart": c.AutoStart = bv; break;
+                        case "autoStartDefaultApplied": autoStartDefaultApplied = bv; break;
                         case "petScale": c.PetScale = nv; break;
                         case "hasPos": c.HasPos = bv; break;
                         case "posX": c.PosX = nv; break;
                         case "posY": c.PosY = nv; break;
                         case "petHidden": c.PetHidden = bv; break;
                     }
+                }
+                if (!autoStartDefaultApplied)
+                {
+                    c.AutoStart = DefaultAutoStart;
+                    c.NeedsAutoStartMigration = true;
                 }
             }
             catch
@@ -102,6 +111,7 @@ namespace EyePet
                 lines.Add("  \"allowSkip\": " + (AllowSkip ? "true" : "false"));
                 lines.Add("  \"strict\": " + (Strict ? "true" : "false"));
                 lines.Add("  \"autoStart\": " + (AutoStart ? "true" : "false"));
+                lines.Add("  \"autoStartDefaultApplied\": true");
                 lines.Add("  \"petScale\": " + PetScale.ToString("0.###", CultureInfo.InvariantCulture));
                 lines.Add("  \"hasPos\": " + (HasPos ? "true" : "false"));
                 lines.Add("  \"posX\": " + PosX.ToString("0.##", CultureInfo.InvariantCulture));

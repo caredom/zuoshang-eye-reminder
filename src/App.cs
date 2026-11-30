@@ -13,6 +13,7 @@ namespace EyePet
         private PetWindow pet;
         private BreakOverlay overlay;
         private TrayController tray;
+        private Window taskbarEntry;
         private bool exiting;
 
         public EyePetApp(string[] args)
@@ -37,6 +38,7 @@ namespace EyePet
 
             cfg = AppConfig.Load();
             if (cfg.AutoStart) Native.SetAutoStart(true);
+            if (cfg.NeedsAutoStartMigration) cfg.Save();
 
             overlay = new BreakOverlay(cfg);
             pet = new PetWindow(cfg);
@@ -63,12 +65,14 @@ namespace EyePet
                 tray.SetAutoStart(cfg.AutoStart);
             };
             tray.ExitRequested += ExitApp;
+            tray.RegistrationChanged += UpdateTaskbarEntry;
 
             engine.Tick += OnTick;
             engine.BreakStarted += OnBreakStart;
             engine.BreakEnded += OnBreakEnd;
 
             if (!cfg.PetHidden) pet.Show();
+            UpdateTaskbarEntry();
             engine.Start();
             OnTick();
 
@@ -160,7 +164,7 @@ namespace EyePet
 
         private void OpenSettings()
         {
-            SettingsWindow w = new SettingsWindow(cfg);
+            SettingsWindow w = new SettingsWindow(cfg, tray.RegistrationStatus);
             w.ShowDialog();
             if (!w.Saved) return;
 
@@ -172,6 +176,49 @@ namespace EyePet
             engine.RestartCycle();
             cfg.Save();
             OnTick();
+        }
+
+        private void UpdateTaskbarEntry()
+        {
+            if (exiting) return;
+            if (tray.IsRegistered)
+            {
+                if (taskbarEntry != null)
+                {
+                    Window entry = taskbarEntry;
+                    taskbarEntry = null;
+                    entry.Close();
+                }
+                return;
+            }
+
+            if (taskbarEntry != null) return;
+
+            System.Windows.Controls.Button settings = Ui.Btn("打开设置", true);
+            settings.HorizontalAlignment = HorizontalAlignment.Center;
+            settings.VerticalAlignment = VerticalAlignment.Center;
+            settings.Click += delegate { OpenSettings(); };
+
+            Window fallback = new Window
+            {
+                Title = AppInfo.Name,
+                Content = settings,
+                FontFamily = Ui.Font,
+                Width = 300,
+                Height = 140,
+                ResizeMode = ResizeMode.CanMinimize,
+                WindowStartupLocation = WindowStartupLocation.CenterScreen,
+                ShowActivated = false,
+                WindowState = WindowState.Minimized
+            };
+            fallback.Closed += delegate
+            {
+                if (taskbarEntry != fallback) return;
+                taskbarEntry = null;
+                ExitApp();
+            };
+            taskbarEntry = fallback;
+            fallback.Show();
         }
 
         private void ExitApp()

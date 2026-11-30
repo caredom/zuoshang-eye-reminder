@@ -79,6 +79,8 @@ namespace EyePet
 
     internal sealed class BreakWindow : Window
     {
+        internal const int SceneWidth = 1280;
+        internal const int SceneHeight = 720;
         private static readonly BitmapSource BackgroundArt = LoadBackgroundArt();
         private const string RestPrompt = "一个人若只看到情和杀，他只是棋子；若能看到“局”，他便已是棋手了！  ";
         private readonly Path arc;
@@ -105,21 +107,23 @@ namespace EyePet
             WindowStartupLocation = WindowStartupLocation.Manual;
             Background = Ui.B(Color.FromRgb(20, 16, 12));
 
-            root = new Grid();
-            root.ClipToBounds = true;
+            root = new Grid
+            {
+                Width = SceneWidth,
+                Height = SceneHeight,
+                ClipToBounds = true
+            };
             root.RowDefinitions.Add(new RowDefinition { Height = new GridLength(40) });
             root.RowDefinitions.Add(new RowDefinition { Height = new GridLength(1, GridUnitType.Star) });
             root.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
-            ColumnDefinition controls = new ColumnDefinition { Width = new GridLength(0.44, GridUnitType.Star) };
-            root.ColumnDefinitions.Add(controls);
+            root.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(0.44, GridUnitType.Star) });
             root.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(0.56, GridUnitType.Star) });
 
             Image art = new Image
             {
                 Source = BackgroundArt,
-                Stretch = Stretch.UniformToFill,
-                HorizontalAlignment = HorizontalAlignment.Center,
-                VerticalAlignment = VerticalAlignment.Center,
+                // Fit the complete original artwork to the reference composition.
+                Stretch = Stretch.Fill,
                 IsHitTestVisible = false
             };
             AddBackdrop(art);
@@ -128,16 +132,6 @@ namespace EyePet
             shade.GradientStops[1].Color = Color.FromArgb(0, 20, 14, 10);
             shade.GradientStops[1].Offset = 0.67;
             AddBackdrop(new Border { Background = shade, IsHitTestVisible = false });
-            root.SizeChanged += delegate
-            {
-                double width = root.ActualWidth;
-                double height = root.ActualHeight;
-                // Keep the artwork viewport at 16:9 and crop the 16:10 source without stretching it.
-                art.Width = Math.Min(width, height * 16 / 9);
-                art.Height = art.Width * 9 / 16;
-                controls.Width = new GridLength(width / Math.Max(1, height) < 1.2 ? 1 : 0.44, GridUnitType.Star);
-                root.ColumnDefinitions[1].Width = new GridLength(1 - controls.Width.Value, GridUnitType.Star);
-            };
 
             StackPanel col = new StackPanel();
             col.HorizontalAlignment = HorizontalAlignment.Center;
@@ -216,7 +210,8 @@ namespace EyePet
                 root.Children.Add(locked);
             }
 
-            Content = root;
+            // Scale the artwork and countdown together, preserving the 16:9 layout.
+            Content = new Viewbox { Child = root, Stretch = Stretch.Uniform };
 
             Closing += delegate(object s, System.ComponentModel.CancelEventArgs e)
             {
@@ -243,8 +238,6 @@ namespace EyePet
                 }
             };
         }
-
-        public FrameworkElement Root { get { return root; } }
 
         private void AddBackdrop(FrameworkElement element)
         {

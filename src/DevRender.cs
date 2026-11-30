@@ -34,17 +34,15 @@ namespace EyePet
         {
             BreakWindow bw = new BreakWindow(true, true);
             bw.UpdateUi(17, 0.62);
-            FrameworkElement root = bw.Root;
+            FrameworkElement scene = (FrameworkElement)bw.Content;
             bw.Content = null;
-            root.Width = 1280;
-            root.Height = 720;
 
             Grid frame = new Grid();
-            frame.Width = 1280;
-            frame.Height = 720;
+            frame.Width = BreakWindow.SceneWidth;
+            frame.Height = BreakWindow.SceneHeight;
             frame.Background = bw.Background;
-            frame.Children.Add(root);
-            Save(frame, 1280, 720, 1.0, path);
+            frame.Children.Add(scene);
+            Save(frame, frame.Width, frame.Height, 1.0, path);
         }
 
         private static void RenderSettings(string path)

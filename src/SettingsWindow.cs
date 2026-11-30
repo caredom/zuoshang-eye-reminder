@@ -22,7 +22,7 @@ namespace EyePet
 
         public bool Saved { get; private set; }
 
-        public SettingsWindow(AppConfig config)
+        public SettingsWindow(AppConfig config, string trayStatus = null)
         {
             cfg = config;
 
@@ -37,12 +37,12 @@ namespace EyePet
             ShowInTaskbar = false;
             FontFamily = Ui.Font;
 
-            Border card = Ui.Card(BuildBody(), 18);
+            Border card = Ui.Card(BuildBody(trayStatus), 18);
             card.Margin = new Thickness(18);
             Content = card;
         }
 
-        private FrameworkElement BuildBody()
+        private FrameworkElement BuildBody(string trayStatus)
         {
             StackPanel root = new StackPanel();
 
@@ -92,6 +92,7 @@ namespace EyePet
             body.Children.Add(skipBox);
             body.Children.Add(strictBox);
             body.Children.Add(autoBox);
+            if (trayStatus != null) body.Children.Add(Hint(trayStatus));
 
             body.Children.Add(Section("外观"));
             body.Children.Add(Row("桌宠大小", ScaleRow()));
@@ -269,7 +270,7 @@ namespace EyePet
             soundBox.IsChecked = true;
             skipBox.IsChecked = true;
             strictBox.IsChecked = true;
-            autoBox.IsChecked = false;
+            autoBox.IsChecked = AppConfig.DefaultAutoStart;
         }
 
         private void Apply()
